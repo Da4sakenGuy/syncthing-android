@@ -204,7 +204,7 @@ fun SettingsSyncthingOptionsScreen() {
                 SwitchPreference(
                     title = { Text(stringResource(R.string.usage_reporting)) },
                     state = usageReporting,
-                    enabled = isStServiceActive,
+                    enabled = false, // Blackbox: locked, LAN-only
                 )
             }
 
@@ -219,7 +219,7 @@ fun SettingsSyncthingOptionsScreen() {
                     summary = { Text(listenAddresses.value) },
                     state = listenAddresses,
                     textToValue = { it },
-                    enabled = isStServiceActive,
+                    enabled = false, // Blackbox: locked, LAN-only
                 )
             }
             item {
@@ -262,28 +262,28 @@ fun SettingsSyncthingOptionsScreen() {
                 SwitchPreference(
                     title = { Text(stringResource(R.string.enable_nat_traversal)) },
                     state = natTraversal,
-                    enabled = isStServiceActive,
+                    enabled = false, // Blackbox: locked, LAN-only
                 )
             }
             item {
                 SwitchPreference(
                     title = { Text(stringResource(R.string.local_announce_enabled)) },
                     state = localDiscovery,
-                    enabled = isStServiceActive,
+                    enabled = false, // Blackbox: locked, LAN-only
                 )
             }
             item {
                 SwitchPreference(
                     title = { Text(stringResource(R.string.global_announce_enabled)) },
                     state = globalDiscovery,
-                    enabled = isStServiceActive,
+                    enabled = false, // Blackbox: locked, LAN-only
                 )
             }
             item {
                 SwitchPreference(
                     title = { Text(stringResource(R.string.enable_relaying)) },
                     state = relaying,
-                    enabled = isStServiceActive,
+                    enabled = false, // Blackbox: locked, LAN-only
                 )
             }
             item {
@@ -292,7 +292,7 @@ fun SettingsSyncthingOptionsScreen() {
                     summary = { Text(globalServers.value) },
                     state = globalServers,
                     textToValue = { it },
-                    enabled = isStServiceActive,
+                    enabled = false, // Blackbox: locked, LAN-only
                 )
             }
 
@@ -358,7 +358,7 @@ fun SettingsSyncthingOptionsScreen() {
                 SwitchPreference(
                     title = { Text(stringResource(R.string.crash_reporting)) },
                     state = crashReporting,
-                    enabled = isStServiceActive,
+                    enabled = false, // Blackbox: locked, LAN-only
                 )
             }
             item {

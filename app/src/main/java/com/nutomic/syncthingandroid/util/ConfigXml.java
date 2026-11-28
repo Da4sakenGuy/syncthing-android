@@ -33,6 +33,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -367,6 +368,9 @@ public class ConfigXml {
                 changed = true;
             }
         }
+
+        // Blackbox: LAN-only lockdown, re-applied every time the config is loaded.
+        changed = enforceLanOnly(options) || changed;
 
         // Add the "Syncthing Camera" folder if the user consented to use the feature.
         Boolean prefEnableSyncthingCamera =
@@ -1179,6 +1183,42 @@ public class ConfigXml {
             parent.appendChild(newElement);
         }
         return (!toRemove.isEmpty() || textArray.length > 0);
+    }
+
+    /**
+     * Blackbox: Forces all internet-facing options off, see {@link Options#enforceLanOnly}.
+     * Returns if changes to the config have been made.
+     */
+    private boolean enforceLanOnly(Element options) {
+        boolean changed = false;
+        changed = setConfigElement(options, "globalAnnounceEnabled", false) || changed;
+        changed = setConfigElement(options, "relaysEnabled", false) || changed;
+        changed = setConfigElement(options, "natEnabled", false) || changed;
+        changed = setConfigElement(options, "stunKeepaliveStartS", "0") || changed;
+        changed = setConfigElement(options, "crashReportingEnabled", false) || changed;
+        changed = setConfigElement(options, "urAccepted", Integer.toString(Options.USAGE_REPORTING_DENIED)) || changed;
+        changed = setConfigElement(options, "autoUpgradeIntervalH", "0") || changed;
+        changed = setConfigElement(options, "localAnnounceEnabled", true) || changed;
+
+        // Strip relay listeners from the listen addresses.
+        List<String> currentAddresses = new ArrayList<>();
+        NodeList childNodes = options.getChildNodes();
+        for (int i = 0; i < childNodes.getLength(); i++) {
+            Node node = childNodes.item(i);
+            if (node.getNodeName().equals("listenAddress")) {
+                currentAddresses.add(node.getTextContent());
+            }
+        }
+        String[] current = currentAddresses.toArray(new String[0]);
+        String[] wanted = Options.lanOnlyListenAddresses(current);
+        if (!Arrays.equals(current, wanted)) {
+            setConfigElement(options, "listenAddress", wanted);
+            changed = true;
+        }
+        if (changed) {
+            Log.i(TAG, "enforceLanOnly: Applied LAN-only lockdown to config.");
+        }
+        return changed;
     }
 
     private Element getGuiElement() {

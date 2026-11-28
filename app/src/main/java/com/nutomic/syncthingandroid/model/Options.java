@@ -85,6 +85,66 @@ public class Options {
         public String unit = "%";
     }
 
+    /**
+     * Blackbox: LAN-only lockdown.
+     * Forces every option that could make the device talk to the internet
+     * (global discovery, relays, NAT traversal/STUN, usage and crash reporting,
+     * upgrade checks) into its "off" state and keeps local discovery on.
+     */
+    public void enforceLanOnly() {
+        globalAnnounceEnabled = false;
+        relaysEnabled = false;
+        natEnabled = false;
+        stunKeepaliveStartS = 0;
+        crashReportingEnabled = false;
+        urAccepted = USAGE_REPORTING_DENIED;
+        autoUpgradeIntervalH = 0;
+        localAnnounceEnabled = true;
+        listenAddresses = lanOnlyListenAddresses(listenAddresses);
+    }
+
+    /**
+     * Blackbox: Returns the given listen addresses without relay listeners.
+     * "default" (which includes the public relay pool) is expanded to plain
+     * TCP and QUIC listeners on the standard port.
+     */
+    public static String[] lanOnlyListenAddresses(String[] addresses) {
+        java.util.List<String> result = new java.util.ArrayList<>();
+        if (addresses != null) {
+            for (String address : addresses) {
+                if (address == null) {
+                    continue;
+                }
+                String trimmed = address.trim();
+                if (trimmed.isEmpty() ||
+                        trimmed.startsWith("dynamic+") ||
+                        trimmed.startsWith("relay://")) {
+                    continue;
+                }
+                if (trimmed.equals("default")) {
+                    for (String direct : LAN_ONLY_DEFAULT_LISTEN_ADDRESSES) {
+                        if (!result.contains(direct)) {
+                            result.add(direct);
+                        }
+                    }
+                    continue;
+                }
+                if (!result.contains(trimmed)) {
+                    result.add(trimmed);
+                }
+            }
+        }
+        if (result.isEmpty()) {
+            return LAN_ONLY_DEFAULT_LISTEN_ADDRESSES.clone();
+        }
+        return result.toArray(new String[0]);
+    }
+
+    private static final String[] LAN_ONLY_DEFAULT_LISTEN_ADDRESSES = {
+            "tcp://:22000",
+            "quic://:22000"
+    };
+
     public static final int USAGE_REPORTING_UNDECIDED = 0;
     public static final int USAGE_REPORTING_DENIED    = -1;
 

@@ -607,6 +607,10 @@ public class RestApi {
     public void sendConfig(@Nullable ApiRequest.OnSuccessListener listener) {
         String jsonConfig;
         synchronized (mConfigLock) {
+            // Blackbox: Never send a config that re-enables internet-facing options.
+            if (mConfig != null && mConfig.options != null) {
+                mConfig.options.enforceLanOnly();
+            }
             jsonConfig = mGson.toJson(mConfig);
         }
         // LogVMultipleLines("sendConfig: config=" + jsonToPrettyFormat(jsonConfig));
